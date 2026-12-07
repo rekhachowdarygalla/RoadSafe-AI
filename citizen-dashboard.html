@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RoadSafe AI | Citizen Dashboard</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+    <header>
+
+        <h1>🛣️ RoadSafe AI</h1>
+
+        <p>Citizen Dashboard - Smart Roads, Safer Tomorrow</p>
+
+    </header>
+
+
+    <main>
+
+        <h2>Welcome, Citizen!</h2>
+
+        <p>Help us make roads safer by reporting damaged roads.</p>
+
+
+        <div class="dashboard-stats">
+
+            <div class="card">
+
+                <h3>My Reports</h3>
+
+                <p id="myReports">0</p>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>High Risk Roads</h3>
+
+                <p id="myHighRisk">0</p>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>Resolved Reports</h3>
+
+                <p id="myResolved">0</p>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>Reward Credits</h3>
+
+                <p id="myCredits">0</p>
+
+            </div>
+
+        </div>
+
+
+        <section class="card report-form-card">
+
+            <h2>Report a Road Issue</h2>
+
+            <form id="citizenReportForm">
+
+                <label for="roadImage">Upload Road Image</label>
+
+                <input
+                    type="file"
+                    id="roadImage"
+                    accept=".jpg,.jpeg,.png"
+                    required
+                >
+
+                <img
+                    id="imagePreview"
+                    alt="Selected road image preview"
+                    style="display:none; max-width:250px; margin-top:15px;"
+                >
+
+                <br><br>
+
+
+                <label for="roadLocation">Road Location</label>
+
+                <input
+                    type="text"
+                    id="roadLocation"
+                    placeholder="Enter road location"
+                    required
+                >
+
+                <br><br>
+
+
+                <label for="roadDescription">Description</label>
+
+                <textarea
+                    id="roadDescription"
+                    placeholder="Describe the road damage"
+                    required
+                ></textarea>
+
+                <br><br>
+
+
+                <button type="submit" id="submitReportButton">
+                    Submit Report
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <section>
+
+            <h2>My Report History</h2>
+
+            <div id="citizenReportHistory">
+                No reports submitted yet.
+            </div>
+
+        </section>
+
+
+        <br>
+
+
+        <button onclick="window.location.href='index.html'">
+            Logout
+        </button>
+
+    </main>
+
+
+    <script src="js/script.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RoadSafe AI | Authority Dashboard</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+    <header>
+
+        <h1>🛣️ RoadSafe AI - Authority Dashboard</h1>
+
+        <p>Manage and monitor reported road damages</p>
+
+    </header>
+
+
+    <main>
+
+        <h2>Dashboard Overview</h2>
+
+
+        <div class="dashboard-stats">
+
+            <div class="card">
+
+                <h3>Total Reports</h3>
+
+                <p id="authorityTotal">0</p>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>High Risk Roads</h3>
+
+                <p id="authorityHigh">0</p>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>Under Repair</h3>
+
+                <p id="authorityRepair">0</p>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>Resolved</h3>
+
+                <p id="authorityResolved">0</p>
+
+            </div>
+
+        </div>
+
+
+        <h2>Reported Road Issues</h2>
+
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Location</th>
+
+                        <th>Risk Level</th>
+
+                        <th>Status</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="authorityReportTable">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <h2>Maintenance Management</h2>
+
+        <div id="maintenanceList">
+
+            <p>No active maintenance activities.</p>
+
+        </div>
+
+
+        <h2>Report Analytics</h2>
+
+        <div id="analyticsInfo">
+
+        </div>
+
+
+        <br>
+
+
+        <button onclick="window.location.href='index.html'">
+            Logout
+        </button>
+
+    </main>
+
+
+    <script src="js/script.js"></script>
+
+</body>
+</html>

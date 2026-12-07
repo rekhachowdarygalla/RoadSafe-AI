@@ -1,0 +1,20 @@
+# Python environment
+tfenv/
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Uploaded images
+uploads/*
+!uploads/.gitkeep
+
+# Environment variables and secrets
+.env
+
+# IDE files
+.vscode/
+
+# System files
+.DS_Store
+Thumbs.db
