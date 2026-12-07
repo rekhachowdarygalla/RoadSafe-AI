@@ -1,8 +1,15 @@
+import os
+
+# Memory and CPU optimization: set before importing TensorFlow
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["TF_NUM_INTRAOP_THREADS"] = "1"
+os.environ["TF_NUM_INTEROP_THREADS"] = "1"
+
 from flask import Flask, jsonify, request, send_from_directory, url_for
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 
-import os
 import uuid
 import numpy as np
 import tensorflow as tf
@@ -12,8 +19,12 @@ from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
 
 
 app = Flask(__name__)
-CORS(app)
 
+CORS(app, resources={
+    r"/api/*": {
+        "origins": "https://roadsafe-ai-oaja.netlify.app"
+    }
+})
 
 # ==========================================
 # 1. CONFIGURATION
@@ -47,12 +58,18 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 
 # ==========================================
-# 2. LOAD TRAINED AI MODEL
+# 2. TENSORFLOW RESOURCE OPTIMIZATION
 # ==========================================
+
+tf.config.threading.set_intra_op_parallelism_threads(1)
+tf.config.threading.set_inter_op_parallelism_threads(1)
 
 print("Loading RoadSafe AI model...")
 
-model = tf.keras.models.load_model(MODEL_PATH)
+model = tf.keras.models.load_model(
+    MODEL_PATH,
+    compile=False
+)
 
 print("RoadSafe AI model loaded successfully!")
 
@@ -63,23 +80,35 @@ print("RoadSafe AI model loaded successfully!")
 
 def predict_road_damage(image_path):
 
-    image = Image.open(image_path).convert("RGB")
+    with Image.open(image_path) as img:
+        image = img.convert("RGB")
+        image = image.resize((224, 224))
 
-    image = image.resize((224, 224))
-
-    image_array = np.array(image, dtype=np.float32)
+    image_array = np.asarray(
+        image,
+        dtype=np.float32
+    )
 
     image_array = preprocess_input(image_array)
 
-    image_array = np.expand_dims(image_array, axis=0)
+    image_array = np.expand_dims(
+        image_array,
+        axis=0
+    )
 
-    predictions = model.predict(image_array, verbose=0)[0]
+    # Direct inference instead of model.predict()
+    predictions = model(
+        image_array,
+        training=False
+    ).numpy()[0]
 
     results = {}
 
     for category, score in zip(CATEGORIES, predictions):
-
-        results[category] = round(float(score) * 100, 2)
+        results[category] = round(
+            float(score) * 100,
+            2
+        )
 
     highest_category = max(
         results,
@@ -125,7 +154,7 @@ def health():
     return jsonify({
         "status": "success",
         "message": "RoadSafe AI Backend is running!",
-        "model_loaded": True
+        "model_loaded": model is not None
     })
 
 
@@ -150,7 +179,6 @@ def uploaded_file(filename):
 def upload_image():
 
     if "image" not in request.files:
-
         return jsonify({
             "status": "error",
             "error": "No image uploaded"
@@ -159,21 +187,18 @@ def upload_image():
     image = request.files["image"]
 
     if image.filename == "":
-
         return jsonify({
             "status": "error",
             "error": "No file selected"
         }), 400
 
     if not allowed_file(image.filename):
-
         return jsonify({
             "status": "error",
             "error": "Only JPG, JPEG and PNG images are allowed"
         }), 400
 
     if image.mimetype not in ("image/jpeg", "image/png"):
-
         return jsonify({
             "status": "error",
             "error": "Invalid image type"
@@ -190,40 +215,34 @@ def upload_image():
         filename
     )
 
-    image.save(image_path)
-
     try:
+
+        image.save(image_path)
 
         ai_result = predict_road_damage(image_path)
 
+        image_url = url_for(
+            "uploaded_file",
+            filename=filename,
+            _external=True
+        )
+
+        return jsonify({
+            "status": "success",
+            "message": "Road image uploaded and analyzed successfully!",
+            "filename": filename,
+            "image_url": image_url,
+            "ai_result": ai_result
+        }), 200
+
     except Exception as error:
 
-        print("AI prediction error:", error)
+        print("Image upload/prediction error:", repr(error))
 
         return jsonify({
             "status": "error",
             "message": "Image uploaded, but AI prediction failed."
         }), 500
-
-    image_url = url_for(
-        "uploaded_file",
-        filename=filename,
-        _external=True
-    )
-
-    return jsonify({
-
-        "status": "success",
-
-        "message": "Road image uploaded and analyzed successfully!",
-
-        "filename": filename,
-
-        "image_url": image_url,
-
-        "ai_result": ai_result
-
-    }), 200
 
 
 # ==========================================
@@ -246,7 +265,7 @@ def file_too_large(error):
 if __name__ == "__main__":
 
     app.run(
-        host="127.0.0.1",
+        host="0.0.0.0",
         port=5000,
         debug=False
     )
